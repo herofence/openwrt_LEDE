@@ -2,7 +2,7 @@
 
 # 将默认IP 192.168.1.1替换为192.168.2.1
 sed -i 's/192.168.1.1/192.168.2.1/g' package/base-files/files/bin/config_generate
-# 更改boot分区大小为1M
+# boot分区对齐
 sed -i 's/256/1024/g' target/linux/x86/image/Makefile
 
 # 更改默认 Shell 为 zsh
@@ -126,3 +126,20 @@ find package/luci-theme-*/* -type f -name '*luci-theme-*' -print -exec sed -i '/
 
 ./scripts/feeds update -a
 ./scripts/feeds install -a
+
+# ---------------------------------------------------------------------------
+# fix sysupgrade keep-config: OpenClash uci-defaults writes keep.d as
+# "/etc/openclash/" (whole dir), so core/GeoIP/history get packed into the
+# backup (~42MB) which exceeds x86 boot partition free space (~7MB).
+# platform_copy_config then fails to write /boot/sysupgrade.tgz and config
+# is lost on reboot. Slim the keep.d content to only the dirs that must
+# survive an upgrade. NOTE: leave the ALIGN sed (s/256/1024) untouched.
+# ---------------------------------------------------------------------------
+OC_KEEP="$(find package/luci-app-openclash -type f -path '*uci-defaults/luci-openclash' 2>/dev/null | head -n1)"
+if [ -n "$OC_KEEP" ]; then
+    sed -i -E 's|^[[:space:]]*/etc/openclash/[[:space:]]*$|/etc/openclash/config/\n/etc/openclash/custom/|' "$OC_KEEP"
+    echo "patched OpenClash keep.d source: $OC_KEEP"
+    grep -n -A3 'keep.d/luci-app-openclash' "$OC_KEEP" || echo "WARN: keep.d patch target not found"
+else
+    echo "WARN: OpenClash uci-defaults not found; backup will stay oversized"
+fi
