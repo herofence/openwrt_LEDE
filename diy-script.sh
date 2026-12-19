@@ -127,6 +127,18 @@ find package/luci-theme-*/* -type f -name '*luci-theme-*' -print -exec sed -i '/
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 
+# ---------- lucky 3.5.0：移除 LEDE feeds 自带的旧版 lucky(2.17.8)/luci-app-lucky(1.2.0)，
+# 只保留从 gdy666/luci-app-lucky clone 到 package/lucky 的新版核心(3.5.0)与界面(3.0.0-31)。
+# 必须放在本脚本的 feeds update/install 之后，否则旧包会被重新装回来。 ----------
+rm -rf feeds/packages/net/lucky
+rm -rf feeds/luci/applications/luci-app-lucky
+rm -f package/feeds/packages/lucky
+rm -f package/feeds/luci/luci-app-lucky
+
+# 自检：确认最终生效的是 3.5.0
+echo "=== lucky version check ==="
+grep -H '^PKG_VERSION' package/lucky/lucky/Makefile package/lucky/luci-app-lucky/Makefile
+
 # ---------------------------------------------------------------------------
 # fix sysupgrade keep-config: OpenClash uci-defaults writes keep.d as
 # "/etc/openclash/" (whole dir), so core/GeoIP/history get packed into the
