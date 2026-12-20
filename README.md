@@ -7,5 +7,5 @@ https://github.com/sirpdboy/netspeedtest<br>
 https://github.com/destan19/OpenAppFilter<br>
 https://github.com/sirpdboy/luci-app-ddns-go<br>
 https://github.com/vernesong/OpenClash<br>
-https://github.com/wanghlstar/luci-app-vnt2web
-https://github.com/EasyTier/luci-app-easytier
+https://github.com/wanghlstar/luci-app-vnt2web<br>
+https://github.com/EasyTier/luci-app-easytier<br>
