@@ -1,3 +1,5 @@
+#!/bin/bash
+
 rm -rf feeds/luci/applications/luci-app-adguardhome
 rm -f package/feeds/luci/luci-app-adguardhome
 [ -f package/luci-app-adguardhome/Makefile ] || { echo "ERROR: luci-app-adguardhome not found"; exit 1; }
