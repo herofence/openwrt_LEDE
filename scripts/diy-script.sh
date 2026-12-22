@@ -8,7 +8,7 @@ sed -i 's/256/1024/g' target/linux/x86/image/Makefile
 # 更改默认 Shell 为 zsh
 sed -i 's/\/bin\/ash/\/usr\/bin\/zsh/g' package/base-files/files/etc/passwd
 
-# 修改默认时区（/etc/config/system 是 UCI 配置文件，不能用 uci set 语法）
+# 修改默认时区
 SYS_CFG="package/base-files/files/etc/config/system"
 sed -i "s/option timezone '.*'/option timezone 'CST-8'/" "$SYS_CFG"
 if grep -q "option zonename" "$SYS_CFG"; then
@@ -132,15 +132,9 @@ find package/luci-theme-*/* -type f -name '*luci-theme-*' -print -exec sed -i '/
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 
-# ---------- AdGuardHome：清理 feeds 自带同名包，确保最终只使用 kenzok78 版本 ----------
-# 必须放在 feeds install -a 之后，否则软链会被重新创建
 rm -rf feeds/luci/applications/luci-app-adguardhome
 rm -f package/feeds/luci/luci-app-adguardhome
 [ -f package/luci-app-adguardhome/Makefile ] || { echo "ERROR: luci-app-adguardhome not found"; exit 1; }
-
-# ---------- lucky 3.5.0：移除 LEDE feeds 自带的旧版 lucky(2.17.8)/luci-app-lucky(1.2.0)，
-# 只保留从 gdy666/luci-app-lucky clone 到 package/lucky 的新版核心(3.5.0)与界面(3.0.0-31)。
-# 必须放在本脚本的 feeds update/install 之后，否则旧包会被重新装回来。 ----------
 rm -rf feeds/packages/net/lucky
 rm -rf feeds/luci/applications/luci-app-lucky
 rm -f package/feeds/packages/lucky
@@ -150,14 +144,6 @@ rm -f package/feeds/luci/luci-app-lucky
 echo "=== lucky version check ==="
 grep -H '^PKG_VERSION' package/lucky/lucky/Makefile package/lucky/luci-app-lucky/Makefile
 
-# ---------------------------------------------------------------------------
-# fix sysupgrade keep-config: OpenClash uci-defaults writes keep.d as
-# "/etc/openclash/" (whole dir), so core/GeoIP/history get packed into the
-# backup (~42MB) which exceeds x86 boot partition free space (~7MB).
-# platform_copy_config then fails to write /boot/sysupgrade.tgz and config
-# is lost on reboot. Slim the keep.d content to only the dirs that must
-# survive an upgrade. NOTE: leave the ALIGN sed (s/256/1024) untouched.
-# ---------------------------------------------------------------------------
 OC_KEEP="$(find package/luci-app-openclash -type f -path '*uci-defaults/luci-openclash' 2>/dev/null | head -n1)"
 if [ -n "$OC_KEEP" ]; then
     sed -i -E 's|^[[:space:]]*/etc/openclash/[[:space:]]*$|/etc/openclash/config/\n/etc/openclash/custom/|' "$OC_KEEP"
