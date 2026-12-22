@@ -8,9 +8,14 @@ sed -i 's/256/1024/g' target/linux/x86/image/Makefile
 # 更改默认 Shell 为 zsh
 sed -i 's/\/bin\/ash/\/usr\/bin\/zsh/g' package/base-files/files/etc/passwd
 
-# 修改默认时区
-sed -i "s/timezone='.*'/timezone='CST-8'/g" $CFG_FILE
-sed -i "/timezone='.*'/a\\\t\t\set system.@system[-1].zonename='Asia/Shanghai'" $CFG_FILE
+# 修改默认时区（/etc/config/system 是 UCI 配置文件，不能用 uci set 语法）
+SYS_CFG="package/base-files/files/etc/config/system"
+sed -i "s/option timezone '.*'/option timezone 'CST-8'/" "$SYS_CFG"
+if grep -q "option zonename" "$SYS_CFG"; then
+    sed -i "s|option zonename '.*'|option zonename 'Asia/Shanghai'|" "$SYS_CFG"
+else
+    sed -i "/option timezone 'CST-8'/a\	option zonename 'Asia/Shanghai'" "$SYS_CFG"
+fi
 
 # 拉取仓库文件夹
 function merge_package() {
@@ -126,6 +131,12 @@ find package/luci-theme-*/* -type f -name '*luci-theme-*' -print -exec sed -i '/
 
 ./scripts/feeds update -a
 ./scripts/feeds install -a
+
+# ---------- AdGuardHome：清理 feeds 自带同名包，确保最终只使用 kenzok78 版本 ----------
+# 必须放在 feeds install -a 之后，否则软链会被重新创建
+rm -rf feeds/luci/applications/luci-app-adguardhome
+rm -f package/feeds/luci/luci-app-adguardhome
+[ -f package/luci-app-adguardhome/Makefile ] || { echo "ERROR: luci-app-adguardhome not found"; exit 1; }
 
 # ---------- lucky 3.5.0：移除 LEDE feeds 自带的旧版 lucky(2.17.8)/luci-app-lucky(1.2.0)，
 # 只保留从 gdy666/luci-app-lucky clone 到 package/lucky 的新版核心(3.5.0)与界面(3.0.0-31)。

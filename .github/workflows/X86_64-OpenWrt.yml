@@ -3,7 +3,7 @@ name: OpenWrt_X86-X64
 on:
   workflow_dispatch:
   schedule:
-  # 每周五执行一次
+  # 每周五 05:00 (北京时间，UTC 周四 21:00) 执行一次
     - cron: 0 21 * * THU
 
 env:
@@ -83,14 +83,14 @@ jobs:
             /root/{.sbt,.local,.npm}
 
     - name: 容量设置
-      uses: easimon/maximize-build-space@master
+      uses: easimon/maximize-build-space@v10
       with:
         swap-size-mb: 1024
         temp-reserve-mb: 100
         root-reserve-mb: 1024
 
     - name: 检查代码
-      uses: actions/checkout@main
+      uses: actions/checkout@v4
 
     - name: 复制源代码
       run: |
@@ -143,7 +143,8 @@ jobs:
         $GITHUB_WORKSPACE/$DIY_SCRIPT
         $GITHUB_WORKSPACE/scripts/preset-clash-core.sh $CLASH_KERNEL
         $GITHUB_WORKSPACE/scripts/preset-terminal-tools.sh
-        $GITHUB_WORKSPACE/scripts/preset-adguard-core.sh $CLASH_KERNEL
+        # AdGuardHome 核心已由 CONFIG_PACKAGE_luci-app-adguardhome_INCLUDE_binary=y 随固件编译，无需预置
+        # $GITHUB_WORKSPACE/scripts/preset-adguard-core.sh $CLASH_KERNEL
         $GITHUB_WORKSPACE/scripts/theme-setting.sh
         make defconfig
 
@@ -174,7 +175,7 @@ jobs:
 
     - name: 上传BIN目录
       if: steps.compile.outputs.status == 'success' && env.UPLOAD_BIN_DIR == 'true'
-      uses: actions/upload-artifact@main
+      uses: actions/upload-artifact@v4
       with:
         name: ${{ env.SOURCE_REPO }}-bin-${{ env.DEVICE_TARGET }}-${{ env.DEVICE_SUBTARGET }}-${{ env.FILE_DATE }}
         path: ${{ env.OPENWRT_PATH }}/bin
@@ -190,18 +191,19 @@ jobs:
 
     - name: 上传固件目录
       if: steps.compile.outputs.status == 'success' && env.FIRMWARE_RELEASE != 'true'
-      uses: actions/upload-artifact@main
+      uses: actions/upload-artifact@v4
       with:
         name: ${{ env.SOURCE_REPO }}-firmware-${{ env.DEVICE_TARGET }}-${{ env.DEVICE_SUBTARGET }}-${{ env.FILE_DATE }}
         path: ${{ env.FIRMWARE_PATH }}
 
     - name: 发布固件
+      if: steps.compile.outputs.status == 'success' && env.FIRMWARE_RELEASE == 'true'
       uses: softprops/action-gh-release@v2.1.0
       with:
-        tag_name: openwrt_X86-X64_${{ env.FILE_DATE }}_build${{ github.run_number }}
+        tag_name: openwrt_${{ env.FIRMWARE_TAG }}_${{ env.FILE_DATE }}_build${{ github.run_number }}
         files: ${{ env.FIRMWARE_PATH }}/*
         body: |
-          包含Openclash、IPV6、打印机驱动、Zerotier、EasyTier、Docker、Lucky、Istore
+          包含Openclash、AdGuardHome、IPV6、打印机驱动、Zerotier、EasyTier、Docker、Lucky、Istore
 
           ### 📒固件信息
           -💻平台架构: ${{ env.DEVICE_TARGET }}-${{ env.DEVICE_SUBTARGET }}
