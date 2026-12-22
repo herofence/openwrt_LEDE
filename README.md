@@ -9,4 +9,4 @@ https://github.com/sirpdboy/luci-app-ddns-go<br>
 https://github.com/vernesong/OpenClash<br>
 https://github.com/wanghlstar/luci-app-vnt2web<br>
 https://github.com/EasyTier/luci-app-easytier<br>
-CONFIG_PACKAGE_luci-i18n-adguardhome-zh-cn=y<br>
+https://github.com/kenzok78/luci-app-adguardhome<br>
