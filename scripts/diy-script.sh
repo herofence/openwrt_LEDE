@@ -77,8 +77,8 @@ git clone --depth=1 https://github.com/linkease/nas-packages package/nas-package
 git clone --depth=1 https://github.com/linkease/nas-packages-luci package/nas-packages-luci
 # 内网测速
 git clone https://github.com/sirpdboy/netspeedtest.git package/netspeedtest
-# 应用过滤
-# git clone --depth=1 https://github.com/destan19/OpenAppFilter package/OpenAppFilter
+# adguardhome
+git clone https://github.com/kenzok78/luci-app-adguardhome.git package/luci-app-adguardhome
 #EasyTier
 git clone --depth=1 https://github.com/EasyTier/luci-app-easytier package/luci-app-easytier
 #tailscale
