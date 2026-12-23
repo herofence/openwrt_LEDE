@@ -8,14 +8,11 @@ sed -i 's/256/1024/g' target/linux/x86/image/Makefile
 # 更改默认 Shell 为 zsh
 sed -i 's/\/bin\/ash/\/usr\/bin\/zsh/g' package/base-files/files/etc/passwd
 
-# 修改默认时区
-SYS_CFG="package/base-files/files/etc/config/system"
-sed -i "s/option timezone '.*'/option timezone 'CST-8'/" "$SYS_CFG"
-if grep -q "option zonename" "$SYS_CFG"; then
-    sed -i "s|option zonename '.*'|option zonename 'Asia/Shanghai'|" "$SYS_CFG"
-else
-    sed -i "/option timezone 'CST-8'/a\	option zonename 'Asia/Shanghai'" "$SYS_CFG"
-fi
+# 修改默认时区（LEDE master 默认时区由 config_generate 生成，而非 etc/config/system）
+GEN_CFG="package/base-files/files/bin/config_generate"
+sed -i "s/set system\.@system\[-1\]\.timezone='.*'/set system.@system[-1].timezone='CST-8'/" "$GEN_CFG"
+sed -i "s/set system\.@system\[-1\]\.zonename='.*'/set system.@system[-1].zonename='Asia\/Shanghai'/" "$GEN_CFG"
+grep -q "timezone='CST-8'" "$GEN_CFG" && grep -q "zonename='Asia/Shanghai'" "$GEN_CFG" || { echo "ERROR: 默认时区修改失败"; exit 1; }
 
 # 拉取仓库文件夹
 function merge_package() {
