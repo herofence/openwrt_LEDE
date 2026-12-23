@@ -80,13 +80,6 @@ git clone https://github.com/gdy666/luci-app-lucky.git package/lucky
 git clone --depth=1 https://github.com/linkease/istore package/istore
 git clone --depth=1 https://github.com/linkease/nas-packages package/nas-packages
 git clone --depth=1 https://github.com/linkease/nas-packages-luci package/nas-packages-luci
-
-# 修复 iStore 前端界面显示英文的问题：
-ISTORE_I18N_MK="package/istore/luci/luci-app-store/src/Makefile"
-[ -f "$ISTORE_I18N_MK" ] || { echo "ERROR: $ISTORE_I18N_MK not found"; exit 1; }
-sed -i 's|$(wildcard ${CURDIR}/po/$(lang)/\*.po)|$(wildcard ${CURDIR}/po/$(call LuciPoDir,$(lang))/*.po)|' "$ISTORE_I18N_MK"
-sed -i 's|$(basename $(notdir $(po))).$(lang).lmo|$(basename $(notdir $(po))).$(firstword $(LUCI_LC_ALIAS.$(lang)) $(lang)).lmo|' "$ISTORE_I18N_MK"
-grep -q 'LuciPoDir,$(lang)' "$ISTORE_I18N_MK" || { echo "ERROR: iStore i18n patch failed"; exit 1; }
 # 内网测速
 git clone https://github.com/sirpdboy/netspeedtest.git package/netspeedtest
 # adguardhome
@@ -106,6 +99,13 @@ git_sparse_clone openwrt-18.06 https://github.com/immortalwrt/luci applications/
 git clone --depth=1 https://github.com/vernesong/OpenClash.git package/luci-app-openclash
 # git clone https://github.com/xiaorouji/openwrt-passwall-packages package/openwrt-passwall
 # git clone https://github.com/xiaorouji/openwrt-passwall package/luci-app-passwall
+
+# 修复 iStore 前端界面显示英文的问题：
+ISTORE_I18N_MK="package/istore/luci/luci-app-store/src/Makefile"
+[ -f "$ISTORE_I18N_MK" ] || { echo "ERROR: $ISTORE_I18N_MK not found"; exit 1; }
+sed -i 's|$(wildcard ${CURDIR}/po/$(lang)/\*.po)|$(wildcard ${CURDIR}/po/$(call LuciPoDir,$(lang))/*.po)|' "$ISTORE_I18N_MK"
+sed -i 's|$(basename $(notdir $(po))).$(lang).lmo|$(basename $(notdir $(po))).$(firstword $(LUCI_LC_ALIAS.$(lang)) $(lang)).lmo|' "$ISTORE_I18N_MK"
+grep -q 'LuciPoDir,$(lang)' "$ISTORE_I18N_MK" || { echo "ERROR: iStore i18n patch failed"; exit 1; }
 
 # 更改默认主题
 sed -i "s/luci-theme-bootstrap/luci-theme-argon/g" ./feeds/luci/collections/luci/Makefile
