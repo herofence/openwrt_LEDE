@@ -80,6 +80,17 @@ git clone https://github.com/gdy666/luci-app-lucky.git package/lucky
 git clone --depth=1 https://github.com/linkease/istore package/istore
 git clone --depth=1 https://github.com/linkease/nas-packages package/nas-packages
 git clone --depth=1 https://github.com/linkease/nas-packages-luci package/nas-packages-luci
+
+# 修复 iStore 前端界面显示英文的问题：
+# luci.mk 会把 po/zh-cn 映射为 LUCI_LANGUAGES=zh_Hans，而 istore 的 src/Makefile
+# 直接用 po/$(lang)/*.po 并以 $(lang) 作为 lmo 后缀，导致 iStore.zh-cn.lmo 未生成，
+# 前端 vue_lang() 读不到 istore_vue_lang=zh-cn 而回退为 en。
+# 改为沿用 luci.mk 的 LuciPoDir / LUCI_LC_ALIAS 规则，正确生成 iStore.zh-cn.lmo。
+ISTORE_I18N_MK="package/istore/luci/luci-app-store/src/Makefile"
+[ -f "$ISTORE_I18N_MK" ] || { echo "ERROR: $ISTORE_I18N_MK not found"; exit 1; }
+sed -i 's|$(wildcard ${CURDIR}/po/$(lang)/\*.po)|$(wildcard ${CURDIR}/po/$(call LuciPoDir,$(lang))/*.po)|' "$ISTORE_I18N_MK"
+sed -i 's|$(basename $(notdir $(po))).$(lang).lmo|$(basename $(notdir $(po))).$(firstword $(LUCI_LC_ALIAS.$(lang)) $(lang)).lmo|' "$ISTORE_I18N_MK"
+grep -q 'LuciPoDir,$(lang)' "$ISTORE_I18N_MK" || { echo "ERROR: iStore i18n patch failed"; exit 1; }
 # 内网测速
 git clone https://github.com/sirpdboy/netspeedtest.git package/netspeedtest
 # adguardhome
