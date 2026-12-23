@@ -14,40 +14,12 @@ sed -i "s/set system\.@system\[-1\]\.timezone='.*'/set system.@system[-1].timezo
 sed -i "s/set system\.@system\[-1\]\.zonename='.*'/set system.@system[-1].zonename='Asia\/Shanghai'/" "$GEN_CFG"
 grep -q "timezone='CST-8'" "$GEN_CFG" && grep -q "zonename='Asia/Shanghai'" "$GEN_CFG" || { echo "ERROR: 默认时区修改失败"; exit 1; }
 
-# 拉取仓库文件夹
-function merge_package() {
-	# 参数1是分支名,参数2是库地址,参数3是所有文件下载到指定路径。
-	# 同一个仓库下载多个文件夹直接在后面跟文件名或路径，空格分开。
-	# 示例:
-	# merge_package master https://github.com/WYC-2020/openwrt-packages package/openwrt-packages luci-app-eqos luci-app-openclash luci-app-ddnsto ddnsto 
-	if [[ $# -lt 3 ]]; then
-		echo "Syntax error: [$#] [$*]" >&2
-		return 1
-	fi
-	trap 'rm -rf "$tmpdir"' EXIT
-	branch="$1" curl="$2" target_dir="$3" && shift 3
-	rootdir="$PWD"
-	localdir="$target_dir"
-	[ -d "$localdir" ] || mkdir -p "$localdir"
-	tmpdir="$(mktemp -d)" || exit 1
-	git clone -b "$branch" --depth 1 --filter=blob:none --sparse "$curl" "$tmpdir"
-	cd "$tmpdir"
-	git sparse-checkout init --cone
-	git sparse-checkout set "$@"
-	# 使用循环逐个移动文件夹
-	for folder in "$@"; do
-		mv -f "$folder" "$rootdir/$localdir"
-	done
-	cd "$rootdir"
-}
-
 # 移除要替换的包
 rm -rf feeds/packages/net/mosdns
 rm -rf feeds/packages/net/smartdns
 rm -rf feeds/luci/themes/luci-theme-argon
 rm -rf feeds/luci/applications/luci-app-mosdns
 rm -rf feeds/luci/applications/luci-app-netdata
-rm -rf feeds/luci/applications/luci-app-pushbot
 
 # Git稀疏克隆，只克隆指定目录到本地
 function git_sparse_clone() {
@@ -83,8 +55,6 @@ git clone https://github.com/sirpdboy/netspeedtest.git package/netspeedtest
 git clone https://github.com/kenzok78/luci-app-adguardhome.git package/luci-app-adguardhome
 #EasyTier
 git clone --depth=1 https://github.com/EasyTier/luci-app-easytier package/luci-app-easytier
-#tailscale
-# git clone https://github.com/asvow/luci-app-tailscale package/luci-app-tailscale
 #其它
 git clone --depth=1 -b openwrt-18.06 https://github.com/tty228/luci-app-wechatpush package/luci-app-serverchan
 git clone --depth=1 https://github.com/ilxp/luci-app-ikoolproxy package/luci-app-ikoolproxy
@@ -94,8 +64,6 @@ git_sparse_clone main https://github.com/Lienol/openwrt-package luci-app-filebro
 git_sparse_clone openwrt-18.06 https://github.com/immortalwrt/luci applications/luci-app-eqos
 # 科学上网插件
 git clone --depth=1 https://github.com/vernesong/OpenClash.git package/luci-app-openclash
-# git clone https://github.com/xiaorouji/openwrt-passwall-packages package/openwrt-passwall
-# git clone https://github.com/xiaorouji/openwrt-passwall package/luci-app-passwall
 
 # 修复 iStore 前端界面显示英文的问题：
 ISTORE_I18N_MK="package/istore/luci/luci-app-store/src/Makefile"
@@ -104,15 +72,8 @@ sed -i 's|$(wildcard ${CURDIR}/po/$(lang)/\*.po)|$(wildcard ${CURDIR}/po/$(call 
 sed -i 's|$(basename $(notdir $(po))).$(lang).lmo|$(basename $(notdir $(po))).$(firstword $(LUCI_LC_ALIAS.$(lang)) $(lang)).lmo|' "$ISTORE_I18N_MK"
 grep -q 'LuciPoDir,$(lang)' "$ISTORE_I18N_MK" || { echo "ERROR: iStore i18n patch failed"; exit 1; }
 
-# 更改默认主题
-sed -i "s/luci-theme-bootstrap/luci-theme-argon/g" ./feeds/luci/collections/luci/Makefile
-
-# x86 型号只显示 CPU 型号
-sed -i 's/${g}.*/${a}${b}${c}${d}${e}${f}${hydrid}/g' package/lean/autocore/files/x86/autocore
-
 # 修改本地时间格式
 sed -i 's#os.date()#os.date("%Y-%m-%d %H:%M:%S") .. " " .. translate(os.date("%A"))#g' package/lean/autocore/files/*/index.htm
-sed -i 's/os.date("%c")/os.date("%Y-%m-%d %H:%M:%S")/g' feeds/luci/modules/luci-mod-admin-mini/luasrc/controller/mini/system.lua
 
 # 最大连接数修改为65535
 sed -i '/customized in this file/a net.netfilter.nf_conntrack_max=65535' package/base-files/files/etc/sysctl.conf
