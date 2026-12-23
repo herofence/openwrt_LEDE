@@ -92,7 +92,7 @@ jobs:
         root-reserve-mb: 1024
 
     - name: 检查代码
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7.0.1
 
     - name: 复制源代码
       run: |
@@ -180,7 +180,7 @@ jobs:
 
     - name: 上传BIN目录
       if: steps.compile.outputs.status == 'success' && env.UPLOAD_BIN_DIR == 'true'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: ${{ env.SOURCE_REPO }}-bin-${{ env.DEVICE_TARGET }}-${{ env.DEVICE_SUBTARGET }}-${{ env.FILE_DATE }}
         path: ${{ env.OPENWRT_PATH }}/bin
@@ -196,14 +196,14 @@ jobs:
 
     - name: 上传固件目录
       if: steps.compile.outputs.status == 'success' && env.FIRMWARE_RELEASE != 'true'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: ${{ env.SOURCE_REPO }}-firmware-${{ env.DEVICE_TARGET }}-${{ env.DEVICE_SUBTARGET }}-${{ env.FILE_DATE }}
         path: ${{ env.FIRMWARE_PATH }}
 
     - name: 发布固件
       if: steps.compile.outputs.status == 'success' && env.FIRMWARE_RELEASE == 'true'
-      uses: softprops/action-gh-release@v2.1.0
+      uses: softprops/action-gh-release@v3.1.0
       with:
         tag_name: openwrt_${{ env.FIRMWARE_TAG }}_${{ env.FILE_DATE }}_build${{ github.run_number }}
         files: ${{ env.FIRMWARE_PATH }}/*

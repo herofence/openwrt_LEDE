@@ -93,7 +93,7 @@
 ### 主要步骤
 
 1. **环境准备**：`ubuntu-24.04` 上检查 CPU/内存/磁盘，清理预装软件并编译依赖，通过 `easimon/maximize-build-space` 扩展构建空间（swap 1024 MB）。
-2. **拉取源码**：`actions/checkout@v4` 检出本仓库；克隆 `coolsnowwolf/lede` 的 `master` 分支到 `openwrt/`，并记录上游最新 commit 信息供 Release 说明使用。
+2. **拉取源码**：`actions/checkout@v7.0.1` 检出本仓库；克隆 `coolsnowwolf/lede` 的 `master` 分支到 `openwrt/`，并记录上游最新 commit 信息供 Release 说明使用。
 3. **参数配置**：将 `configs/x86_64.config` 复制为 `openwrt/.config` 并执行 `make defconfig`，解析出 `CONFIG_TARGET_BOARD` / `CONFIG_TARGET_SUBTARGET` 作为缓存键。
 4. **缓存工具链**：使用 `HiGarfield/cachewrtbuild@main` 按 `lede-master-x86-64` 缓存构建产物（`ccache: false`），可通过 `CACHE_TOOLCHAIN` 开关。
 5. **更新 feeds 与自定义源**：把本仓库 `files/` 移入 `openwrt/files/`，执行 `./scripts/feeds update -a` → [`scripts/diy-pat1.sh`](scripts/diy-pat1.sh) → `./scripts/feeds install -a`。
