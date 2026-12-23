@@ -8,7 +8,7 @@ sed -i 's/256/1024/g' target/linux/x86/image/Makefile
 # 更改默认 Shell 为 zsh
 sed -i 's/\/bin\/ash/\/usr\/bin\/zsh/g' package/base-files/files/etc/passwd
 
-# 修改默认时区（LEDE master 默认时区由 config_generate 生成，而非 etc/config/system）
+# 修改默认时区
 GEN_CFG="package/base-files/files/bin/config_generate"
 sed -i "s/set system\.@system\[-1\]\.timezone='.*'/set system.@system[-1].timezone='CST-8'/" "$GEN_CFG"
 sed -i "s/set system\.@system\[-1\]\.zonename='.*'/set system.@system[-1].zonename='Asia\/Shanghai'/" "$GEN_CFG"
