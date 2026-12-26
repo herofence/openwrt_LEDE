@@ -1,0 +1,12 @@
+{
+	"admin/services/adguardhome": {
+		"title": "AdGuardHome",
+		"order": 95,
+		"action": {
+			"type": "call",
+			"module": "luci.http",
+			"function": "redirect",
+			"parameters": [ "http://192.168.2.1:3001/" ]
+		}
+	}
+}
