@@ -20,6 +20,8 @@ rm -rf feeds/packages/net/smartdns
 rm -rf feeds/luci/themes/luci-theme-argon
 rm -rf feeds/luci/applications/luci-app-mosdns
 rm -rf feeds/luci/applications/luci-app-netdata
+# 官方 AdGuardHome 来自 feeds/packages/net/adguardhome（核心与 Web 界面均内置）
+[ -f feeds/packages/net/adguardhome/Makefile ] || { echo "ERROR: feeds/packages/net/adguardhome not found"; exit 1; }
 
 # Git稀疏克隆，只克隆指定目录到本地
 function git_sparse_clone() {
@@ -51,8 +53,6 @@ git clone --depth=1 https://github.com/linkease/nas-packages package/nas-package
 git clone --depth=1 https://github.com/linkease/nas-packages-luci package/nas-packages-luci
 # 内网测速
 git clone https://github.com/sirpdboy/netspeedtest.git package/netspeedtest
-# adguardhome
-git clone https://github.com/kenzok78/luci-app-adguardhome.git package/luci-app-adguardhome
 #EasyTier
 git clone --depth=1 https://github.com/EasyTier/luci-app-easytier package/luci-app-easytier
 #其它

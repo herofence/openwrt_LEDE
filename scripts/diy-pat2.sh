@@ -1,8 +1,9 @@
 #!/bin/bash
 
+# 防止第三方源带入大写版 luci-app-adguardhome，与官方 adguardhome 包冲突
 rm -rf feeds/luci/applications/luci-app-adguardhome
-rm -f package/feeds/luci/luci-app-adguardhome
-[ -f package/luci-app-adguardhome/Makefile ] || { echo "ERROR: luci-app-adguardhome not found"; exit 1; }
+rm -f package/feeds/luci/luci-app-adguardhome package/luci-app-adguardhome
+[ -f feeds/packages/net/adguardhome/Makefile ] || { echo "ERROR: official adguardhome feed not found"; exit 1; }
 rm -rf feeds/packages/net/lucky
 rm -rf feeds/luci/applications/luci-app-lucky
 rm -f package/feeds/packages/lucky

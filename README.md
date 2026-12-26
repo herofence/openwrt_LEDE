@@ -26,7 +26,7 @@
 | 分类 | 组件 | 说明 |
 | --- | --- | --- |
 | 网络代理 | OpenClash | 预置 amd64 Meta 内核，无需进系统再下载 |
-| 去广告 | AdGuardHome | 同时启用 `INCLUDE_binary`，核心已编入固件 |
+| 去广告 | AdGuardHome（官方 `adguardhome` 包） | 内置核心与自带 Web 管理界面，配置随备份保留 |
 | DNS 与 IPv6 | dnsmasq-full、ipv6helper、6in4、ip6tables（含 nat/extra）、luci-proto-ipv6 | 完整 IPv6 支持 |
 | 异地组网 | ZeroTier、EasyTier | 内置 LuCI 管理界面 |
 | 存储与应用 | iStore / 易有云（quickstart + 简体中文）、Lucky、Docker（dockerman）、磁盘管理（diskman） | 含 fdisk、lsblk、blkid、resize2fs、f2fs-tools 等工具 |
@@ -76,7 +76,7 @@
 
 - **首次安装自动应用 Argon 主题**；若升级时勾选"保留配置"，不会覆盖用户已选主题。
 - `sysupgrade.conf` 刻意保持精简：x86 引导分区剩余空间有限，且 OpenClash 自带的 `keep.d` 规则也已由 `scripts/diy-pat2.sh` 收窄，避免升级备份包过大导致失败。
-- OpenClash 内核默认预置 `amd64` 架构的 Meta 核心；AdGuardHome 核心通过 `INCLUDE_binary=y` 内置，均无需联网二次下载。
+- OpenClash 内核默认预置 `amd64` 架构的 Meta 核心；AdGuardHome 采用官方 `adguardhome` 包（含核心与 Web 界面），均无需联网二次下载。
 - HP LaserJet 1020 打印机接入后，由 [`10-usb_printer_1020`](files/etc/hotplug.d/usb/10-usb_printer_1020) 热插拔脚本自动把 [`sihp1020.dl`](files/etc/sihp1020.dl) 写入 `/dev/usb/lp0`（日志见 `/tmp/hp1020`）。
 
 ---
@@ -106,7 +106,7 @@
 | 文件 | 执行时机 | 作用 |
 | --- | --- | --- |
 | `scripts/diy-pat1.sh` | `feeds update -a` 之后 | 修改默认 IP/时区/Shell/版本/连接数，移除 feeds 旧包，克隆自定义插件与主题，修复 iStore 中文与第三方 Makefile 路径 |
-| `scripts/diy-pat2.sh` | `feeds install -a` 之后 | 清理 feeds 中与自定义包同名的 `luci-app-adguardhome`、`lucky`，瘦身后 OpenClash 的 `keep.d` 备份规则 |
+| `scripts/diy-pat2.sh` | `feeds install -a` 之后 | 防残留清理第三方 `luci-app-adguardhome`、清理 feeds 中同名的 `lucky`，瘦身后 OpenClash 的 `keep.d` 备份规则 |
 | `scripts/preset-clash-core.sh` | 加载自定义配置阶段 | 下载 OpenClash Meta 内核到 `files/etc/openclash/core/clash_meta` |
 | `scripts/preset-terminal-tools.sh` | 加载自定义配置阶段 | 预置 oh-my-zsh 及插件与 `.zshrc` |
 | `scripts/theme-setting.sh` | 加载自定义配置阶段 | 用仓库根目录 `background.jpg` 替换 Argon 主题背景图 |
@@ -146,7 +146,7 @@
 **网络、代理与去广告**
 
 - [vernesong/OpenClash](https://github.com/vernesong/OpenClash)
-- [kenzok78/luci-app-adguardhome](https://github.com/kenzok78/luci-app-adguardhome)
+- [AdguardTeam/AdGuardHome](https://github.com/AdguardTeam/AdGuardHome)（由 OpenWrt `feeds/packages/net/adguardhome` 打包）
 - [sbwml/luci-app-mosdns](https://github.com/sbwml/luci-app-mosdns)
 - [pymumu/luci-app-smartdns](https://github.com/pymumu/luci-app-smartdns) / [pymumu/openwrt-smartdns](https://github.com/pymumu/openwrt-smartdns)
 - [xiaorouji/openwrt-passwall](https://github.com/xiaorouji/openwrt-passwall)
