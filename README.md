@@ -107,7 +107,7 @@
 | 文件 | 执行时机 | 作用 |
 | --- | --- | --- |
 | `scripts/diy-pat1.sh` | `feeds update -a` 之后 | 修改默认 IP/时区/Shell/版本/连接数，移除 feeds 旧包，克隆自定义插件与主题，修复 iStore 中文与第三方 Makefile 路径 |
-| `scripts/diy-pat2.sh` | `feeds install -a` 之后 | 防残留清理第三方 `luci-app-adguardhome`、清理 feeds 中同名的 `lucky`，瘦身后 OpenClash 的 `keep.d` 备份规则 |
+| `scripts/diy-pat2.sh` | `feeds install -a` 之后 | 防残留清理第三方 `luci-app-adguardhome`、清理 feeds 中同名的 `lucky`、剔除上游默认启用的 `luci-theme-design` 与 `luci-app-ssr-plus`，瘦身后 OpenClash 的 `keep.d` 备份规则 |
 | `scripts/preset-clash-core.sh` | 加载自定义配置阶段 | 下载 OpenClash Meta 内核到 `files/etc/openclash/core/clash_meta` |
 | `scripts/preset-terminal-tools.sh` | 加载自定义配置阶段 | 预置 oh-my-zsh 及插件与 `.zshrc` |
 | `scripts/theme-setting.sh` | 加载自定义配置阶段 | 用仓库根目录 `background.jpg` 替换 Argon 主题背景图 |

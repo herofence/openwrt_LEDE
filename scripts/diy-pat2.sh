@@ -21,3 +21,11 @@ if [ -n "$OC_KEEP" ]; then
 else
     echo "WARN: OpenClash uci-defaults not found; backup will stay oversized"
 fi
+
+# 剔除上游默认启用的无关应用（luci.mk 的 DEFAULT_* 默认 y，仅写 .config 的 =n 会被拉回）
+# - luci-theme-design：附带「系统 → design主题设置」，并提供虚拟包 luci-app-design-config
+# - luci-app-ssr-plus：附带「服务 → shadowsocksr plus+」，同时带入中文语言包与 xray/mihomo 等依赖
+rm -rf feeds/luci/themes/luci-theme-design
+rm -f package/feeds/luci/luci-theme-design
+rm -rf feeds/helloworld/luci-app-ssr-plus
+rm -f package/feeds/helloworld/luci-app-ssr-plus
