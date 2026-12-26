@@ -26,7 +26,7 @@
 | 分类 | 组件 | 说明 |
 | --- | --- | --- |
 | 网络代理 | OpenClash | 预置 amd64 Meta 内核，无需进系统再下载 |
-| 去广告 | AdGuardHome（官方 `adguardhome` 包） | 内置核心与自带 Web 管理界面，配置随备份保留 |
+| 去广告 | AdGuardHome（官方 `adguardhome` 包） | 内置核心与自带 Web 管理界面，配置随备份保留；不固化个人 DNS 拓扑 |
 | DNS 与 IPv6 | dnsmasq-full、ipv6helper、6in4、ip6tables（含 nat/extra）、luci-proto-ipv6 | 完整 IPv6 支持 |
 | 异地组网 | ZeroTier、EasyTier | 内置 LuCI 管理界面 |
 | 存储与应用 | iStore / 易有云（quickstart + 简体中文）、Lucky、Docker（dockerman）、磁盘管理（diskman） | 含 fdisk、lsblk、blkid、resize2fs、f2fs-tools 等工具 |
@@ -70,13 +70,14 @@
 | 默认主题 | Argon（`/luci-static/argon`），背景图来自仓库根目录 [`background.jpg`](background.jpg) | `scripts/init-settings.sh`、`scripts/theme-setting.sh` |
 | 界面语言 | 简体中文（含 iStore 中文语言包修复） | `configs/x86_64.config`、`scripts/diy-pat1.sh` |
 | 连接数上限 | `net.netfilter.nf_conntrack_max=65535` | `scripts/diy-pat1.sh` |
-| 升级保留配置 | 仅保留 `/etc/config/`、OpenClash 订阅与自定义规则、Lucky/EasyTier 配置、SSH 密钥与用户、hosts/rc.local/crontab/sysctl | [`files/etc/sysupgrade.conf`](files/etc/sysupgrade.conf) |
+| 升级保留配置 | 仅保留 `/etc/config/`、OpenClash 订阅与自定义规则、Lucky/EasyTier 配置、SSH 密钥与用户、hosts/rc.local/crontab/sysctl；AdGuardHome 配置由官方包 `keep.d` 保留 | [`files/etc/sysupgrade.conf`](files/etc/sysupgrade.conf) |
 
 补充说明：
 
 - **首次安装自动应用 Argon 主题**；若升级时勾选"保留配置"，不会覆盖用户已选主题。
 - `sysupgrade.conf` 刻意保持精简：x86 引导分区剩余空间有限，且 OpenClash 自带的 `keep.d` 规则也已由 `scripts/diy-pat2.sh` 收窄，避免升级备份包过大导致失败。
 - OpenClash 内核默认预置 `amd64` 架构的 Meta 核心；AdGuardHome 采用官方 `adguardhome` 包（含核心与 Web 界面），均无需联网二次下载。
+- **AdGuardHome 保持通用**：固件只预置官方包（首次启动默认 DNS `53`、Web `3000`），不写入任何家庭网络拓扑。作者设备使用的 53→5353 内网 DNS 重定向、ZeroTier 接口匹配与 LuCI 服务菜单跳转，改由 [`scripts/restore-adguardhome.sh`](scripts/restore-adguardhome.sh) 在刷机后按需一键恢复，不影响其他使用者开箱即用。
 - HP LaserJet 1020 打印机接入后，由 [`10-usb_printer_1020`](files/etc/hotplug.d/usb/10-usb_printer_1020) 热插拔脚本自动把 [`sihp1020.dl`](files/etc/sihp1020.dl) 写入 `/dev/usb/lp0`（日志见 `/tmp/hp1020`）。
 
 ---
@@ -111,6 +112,7 @@
 | `scripts/preset-terminal-tools.sh` | 加载自定义配置阶段 | 预置 oh-my-zsh 及插件与 `.zshrc` |
 | `scripts/theme-setting.sh` | 加载自定义配置阶段 | 用仓库根目录 `background.jpg` 替换 Argon 主题背景图 |
 | `scripts/init-settings.sh` | 首次启动（uci-defaults） | 仅首次安装时设置 Argon 为默认主题 |
+| `scripts/restore-adguardhome.sh` | 设备端手动执行（不参与编译，不进固件） | 恢复作者设备的 AdGuardHome DNS 分流规则、LuCI 菜单跳转与升级保留项 |
 | `scripts/011-fix-mbo-modules-build.patch` | `diy-pat1.sh` 中 | 修复 hostapd 的 MBO 模块编译报错 |
 
 ---
@@ -124,6 +126,7 @@
 | feeds 同名包冲突处理 | `scripts/diy-pat2.sh` |
 | Argon 背景图 | 替换根目录 `background.jpg`（保持非空 JPG 即可） |
 | 首次开机初始化动作 | `scripts/init-settings.sh` |
+| 恢复作者设备的 AdGuardHome DNS 分流 | `scripts/restore-adguardhome.sh`（仅路由器本机执行） |
 | 升级时保留哪些文件 | `files/etc/sysupgrade.conf` |
 | 缓存、上传 bin、发布 Release、定时计划 | `.github/workflows/X86_64-OpenWrt.yml` 的 `env` 与 `on` 段 |
 

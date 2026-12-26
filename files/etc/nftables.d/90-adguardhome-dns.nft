@@ -1,7 +1,0 @@
-# 将内网各接口的 53 端口 DNS 查询统一重定向到 AdGuardHome（:5353）
-# 仅匹配内网接口：排除 pppoe-wan（避免开放 DNS 代理）、排除 lo（避免 AGH <-> dnsmasq 循环）
-# 注意：ztjlhr3s3q 为 ZeroTier 网络 ID 生成的接口名，更换 ZeroTier 网络时需同步修改
-chain agh_dns_front {
-    type nat hook prerouting priority -151; policy accept;
-    iifname { "br-lan", "ztjlhr3s3q", "docker0", "utun" } meta l4proto { tcp, udp } th dport 53 counter redirect to :5353 comment "AdGuard Home DNS front"
-}
