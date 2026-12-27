@@ -25,7 +25,7 @@
 
 | 分类 | 组件 | 说明 |
 | --- | --- | --- |
-| 网络代理 | OpenClash | 预置 amd64 Meta 内核，无需进系统再下载 |
+| 网络代理 | OpenClash | 预置 amd64 Smart 内核，无需进系统再下载 |
 | 去广告 | AdGuardHome（官方 `adguardhome` 包） | 内置核心与自带 Web 管理界面，配置随备份保留；不固化个人 DNS 拓扑 |
 | DNS 与 IPv6 | dnsmasq-full、ipv6helper、6in4、ip6tables（含 nat/extra）、luci-proto-ipv6 | 完整 IPv6 支持 |
 | 异地组网 | ZeroTier、EasyTier | 内置 LuCI 管理界面 |
@@ -76,7 +76,7 @@
 
 - **首次安装自动应用 Argon 主题**；若升级时勾选"保留配置"，不会覆盖用户已选主题。
 - `sysupgrade.conf` 刻意保持精简：x86 引导分区剩余空间有限，且 OpenClash 自带的 `keep.d` 规则也已由 `scripts/diy-pat2.sh` 收窄，避免升级备份包过大导致失败。
-- OpenClash 内核默认预置 `amd64` 架构的 Meta 核心；AdGuardHome 采用官方 `adguardhome` 包（含核心与 Web 界面），均无需联网二次下载。
+- OpenClash 内核默认预置 `amd64` 架构的 Smart 核心（可通过工作流变量 `CLASH_CORE_TYPE` 在 `smart` / `meta` 间切换）；AdGuardHome 采用官方 `adguardhome` 包（含核心与 Web 界面），均无需联网二次下载。
 - **AdGuardHome 保持通用**：固件只预置官方包（首次启动默认 DNS `53`、Web `3000`），不写入任何家庭网络拓扑。作者设备使用的 53→5353 内网 DNS 重定向、ZeroTier 接口匹配与 LuCI 服务菜单跳转，改由 [`scripts/restore-adguardhome.sh`](scripts/restore-adguardhome.sh) 在刷机后按需一键恢复，不影响其他使用者开箱即用。
 - HP LaserJet 1020 打印机接入后，由 [`10-usb_printer_1020`](files/etc/hotplug.d/usb/10-usb_printer_1020) 热插拔脚本自动把 [`sihp1020.dl`](files/etc/sihp1020.dl) 写入 `/dev/usb/lp0`（日志见 `/tmp/hp1020`）。
 
@@ -108,7 +108,7 @@
 | --- | --- | --- |
 | `scripts/diy-pat1.sh` | `feeds update -a` 之后 | 修改默认 IP/时区/Shell/版本/连接数，移除 feeds 旧包，克隆自定义插件与主题，修复 iStore 中文与第三方 Makefile 路径 |
 | `scripts/diy-pat2.sh` | `feeds install -a` 之后 | 防残留清理第三方 `luci-app-adguardhome`、清理 feeds 中同名的 `lucky`、剔除上游默认启用的 `luci-theme-design` 与 `luci-app-ssr-plus`，瘦身后 OpenClash 的 `keep.d` 备份规则 |
-| `scripts/preset-clash-core.sh` | 加载自定义配置阶段 | 下载 OpenClash Meta 内核到 `files/etc/openclash/core/clash_meta` |
+| `scripts/preset-clash-core.sh` | 加载自定义配置阶段 | 下载 OpenClash Smart 内核到 `files/etc/openclash/core/clash_meta` |
 | `scripts/preset-terminal-tools.sh` | 加载自定义配置阶段 | 预置 oh-my-zsh 及插件与 `.zshrc` |
 | `scripts/theme-setting.sh` | 加载自定义配置阶段 | 用仓库根目录 `background.jpg` 替换 Argon 主题背景图 |
 | `scripts/init-settings.sh` | 首次启动（uci-defaults） | 仅首次安装时设置 Argon 为默认主题 |
