@@ -14,6 +14,7 @@ env:
   DIY_PAT2: scripts/diy-pat2.sh
   CLASH_KERNEL: amd64
   CLASH_CORE_TYPE: smart
+  CLASH_CORE_VERSION: linux-amd64-v1
   CACHE_TOOLCHAIN: true
   UPLOAD_BIN_DIR: false
   FIRMWARE_RELEASE: true
