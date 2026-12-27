@@ -53,7 +53,7 @@
 | 构建周期 | 每周五 05:00（北京时间）自动构建一次，也支持手动触发 |
 | 运行环境 | `ubuntu-24.04` |
 
-**输出镜像格式**：GRUB / GRUB EFI 引导镜像、squashfs 与 ext4 根文件系统、`.img.gz` 压缩镜像、`rootfs.tar.gz`；内核分区 64 MB、rootfs 分区 2048 MB。每份 Release 附带 `sha256sums` 校验文件和 `build.config`（本次构建的完整 `.config`），同时包含上游最后一次提交的日期、摘要与哈希，便于追溯固件对应的源码版本。
+**输出镜像格式**：GRUB / GRUB EFI 引导镜像、squashfs 与 ext4 根文件系统、`.img.gz` 压缩镜像、`rootfs.tar.gz`；内核分区 128 MB、rootfs 分区 2048 MB。每份 Release 附带 `sha256sums` 校验文件和 `build.config`（本次构建的完整 `.config`），同时包含上游最后一次提交的日期、摘要与哈希，便于追溯固件对应的源码版本。
 
 **获取方式**：前往 [Releases](https://github.com/herofence/openwrt_LEDE/releases) 下载最新固件；如需自定义组件，可 Fork 本仓库后自行触发工作流。
 
@@ -75,7 +75,7 @@
 补充说明：
 
 - **首次安装自动应用 Argon 主题**；若升级时勾选"保留配置"，不会覆盖用户已选主题。
-- `sysupgrade.conf` 刻意保持精简：x86 引导分区剩余空间有限，且 OpenClash 自带的 `keep.d` 规则也已由 `scripts/diy-pat2.sh` 收窄，避免升级备份包过大导致失败。
+- `sysupgrade.conf` 刻意保持精简（仅列出 AdGuardHome 所需的设备专属文件，其余由系统 `keep.d` 与「保留配置」机制处理）；内核分区已扩至 128 MB，`platform_copy_config()` 会把升级备份复制到 `/boot`，空间余量充足。OpenClash 内核由 `scripts/preset-clash-core.sh` 预置进固件，不占备份体积。
 - OpenClash 内核默认预置 `amd64` 架构的 Smart 核心（可通过工作流变量 `CLASH_CORE_TYPE` 在 `smart` / `meta` 间切换）；AdGuardHome 采用官方 `adguardhome` 包（含核心与 Web 界面），均无需联网二次下载。
 - **AdGuardHome 保持通用**：固件只预置官方包（首次启动默认 DNS `53`、Web `3000`），不写入任何家庭网络拓扑。作者设备使用的 53→5353 内网 DNS 重定向、ZeroTier 接口匹配与 LuCI 服务菜单跳转，改由 [`scripts/restore-adguardhome.sh`](scripts/restore-adguardhome.sh) 在刷机后按需一键恢复，不影响其他使用者开箱即用。
 - HP LaserJet 1020 打印机接入后，由 [`10-usb_printer_1020`](files/etc/hotplug.d/usb/10-usb_printer_1020) 热插拔脚本自动把 [`sihp1020.dl`](files/etc/sihp1020.dl) 写入 `/dev/usb/lp0`（日志见 `/tmp/hp1020`）。
