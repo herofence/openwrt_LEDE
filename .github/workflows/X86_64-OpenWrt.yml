@@ -19,6 +19,8 @@ env:
   UPLOAD_BIN_DIR: false
   FIRMWARE_RELEASE: true
   FIRMWARE_TAG: X86_64
+  CLOUDFLARED_VERSION: 2026.12.2
+  CLOUDFLARED_SHA256: 758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2
   TZ: Asia/Shanghai
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -138,6 +140,25 @@ jobs:
         $GITHUB_WORKSPACE/$DIY_PAT1
         ./scripts/feeds install -a
 
+    - name: 预置 Cloudflare Tunnel 连接器
+      # 仅固化 cloudflared 二进制与启动脚本，隧道令牌由用户刷机后单独写入设备
+      run: |
+        set -euo pipefail
+        mkdir -p "$OPENWRT_PATH/files/usr/bin"
+        curl -fL --retry 3 --connect-timeout 20 \
+          "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/cloudflared-linux-amd64" \
+          -o "$OPENWRT_PATH/files/usr/bin/cloudflared"
+        echo "${CLOUDFLARED_SHA256}  $OPENWRT_PATH/files/usr/bin/cloudflared" | sha256sum -c -
+        chmod 755 "$OPENWRT_PATH/files/usr/bin/cloudflared"
+
+        # 若需要生成私有固件并自动注入令牌，可解除以下注释并在仓库 Secrets 中配置 CLOUDFLARED_TOKEN。
+        # 警告：本仓库 Release 是公开的，把令牌打进公开镜像等于公开令牌，切勿在公开构建中启用！
+        # if [ -n "${{ secrets.CLOUDFLARED_TOKEN }}" ]; then
+        #   mkdir -p "$OPENWRT_PATH/files/etc/cloudflared"
+        #   printf '%s' "${{ secrets.CLOUDFLARED_TOKEN }}" > "$OPENWRT_PATH/files/etc/cloudflared/token"
+        #   chmod 600 "$OPENWRT_PATH/files/etc/cloudflared/token"
+        # fi
+
     - name: 加载自定义配置
       run: |
         set -euo pipefail
@@ -208,7 +229,7 @@ jobs:
         tag_name: openwrt_${{ env.FIRMWARE_TAG }}_${{ env.FILE_DATE }}_build${{ github.run_number }}
         files: ${{ env.FIRMWARE_PATH }}/*
         body: |
-          包含Openclash、AdGuardHome、IPV6、打印机驱动、Zerotier、EasyTier、Docker、Lucky、Istore
+          包含Openclash、AdGuardHome、IPV6、打印机驱动、Zerotier、EasyTier、Docker、Lucky、Istore、Cloudflare Tunnel (cloudflared，令牌需刷机后自行写入)
 
           ### 📒固件信息
           -💻平台架构: ${{ env.DEVICE_TARGET }}-${{ env.DEVICE_SUBTARGET }}
