@@ -1,6 +1,4 @@
 #!/bin/sh /etc/rc.common
-# Cloudflare Tunnel connector for openwrt.herofence.eu.org
-# 令牌由用户刷机后写入 /etc/cloudflared/token (0600)，不固化在公开固件镜像中。
 USE_PROCD=1
 START=95
 STOP=10
