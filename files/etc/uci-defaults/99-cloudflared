@@ -1,0 +1,6 @@
+#!/bin/sh
+# 首次启动 / 升级后初始化 cloudflared 服务自启（令牌缺失时服务会安静跳过）
+mkdir -p /etc/cloudflared
+chmod 700 /etc/cloudflared 2>/dev/null || true
+/etc/init.d/cloudflared enable >/dev/null 2>&1
+exit 0

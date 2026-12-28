@@ -29,6 +29,7 @@
 | 去广告 | AdGuardHome（官方 `adguardhome` 包） | 内置核心与自带 Web 管理界面，配置随备份保留；不固化个人 DNS 拓扑 |
 | DNS 与 IPv6 | dnsmasq-full、ipv6helper、6in4、ip6tables（含 nat/extra）、luci-proto-ipv6 | 完整 IPv6 支持 |
 | 异地组网 | ZeroTier、EasyTier | 内置 LuCI 管理界面 |
+| 内网穿透 | Cloudflare Tunnel（cloudflared 2026.12.2） | 固化连接器与自启服务及 sysupgrade 保留清单；**不含隧道令牌**，刷机后写入 `/etc/cloudflared/token` 并重启服务即可 |
 | 存储与应用 | iStore / 易有云（quickstart + 简体中文）、Lucky、Docker（dockerman）、磁盘管理（diskman） | 含 fdisk、lsblk、blkid、resize2fs、f2fs-tools 等工具 |
 | 网络工具 | UPnP、ARP 绑定、WOL、防火墙、uhttpd、拨号（PPP） | 常用路由功能 |
 | USB 打印 | luci-app-usb-printer、autosamba、kmod-usb-printer、kmod-lp | 附带 HP LaserJet 1020 固件，插入 USB 自动灌入 |

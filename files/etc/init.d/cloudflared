@@ -1,0 +1,23 @@
+#!/bin/sh /etc/rc.common
+# Cloudflare Tunnel connector for openwrt.herofence.eu.org
+# 令牌由用户刷机后写入 /etc/cloudflared/token (0600)，不固化在公开固件镜像中。
+USE_PROCD=1
+START=95
+STOP=10
+
+TOKEN_FILE="/etc/cloudflared/token"
+
+start_service() {
+    [ -s "$TOKEN_FILE" ] || {
+        logger -t cloudflared "token file missing ($TOKEN_FILE), skipping start"
+        return 0
+    }
+    chmod 600 "$TOKEN_FILE" 2>/dev/null || true
+    procd_open_instance
+    # OpenClash 的 fake-ip 会让 QUIC 拨号到 198.18.0.x 而超时，故固定走 HTTP/2
+    procd_set_param command /usr/bin/cloudflared tunnel --no-autoupdate --protocol http2 run --token-file "$TOKEN_FILE"
+    procd_set_param respawn 3600 5 0
+    procd_set_param stdout 1
+    procd_set_param stderr 1
+    procd_close_instance
+}
